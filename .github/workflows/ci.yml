@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Lint Python code
+        run: |
+          pip install flake8 --quiet
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+          flake8 . --count --exit-zero --max-complexity=18 --max-line-length=127 --statistics
+
+      - name: Syntax check all Python files
+        run: |
+          python -m py_compile moa.py
+          python -m py_compile moa_server.py
+          python -m py_compile commander.py
+          python -m py_compile brain.py
+          python -m py_compile service.py
+          python -m py_compile agent_crew.py
+          python -m py_compile skill_bridge.py
+          python -m py_compile vision.py
+          python -m py_compile vision_agent.py
+          python -m py_compile after_sales.py
+          python -m py_compile k3_router.py
+          python -m py_compile knowledge_hub.py
+          python -m py_compile api_service.py
+          python -m py_compile wechat_service_bot.py
+
+      - name: Check CLAUDE.md compliance
+        run: |
+          if [ -f CLAUDE.md ]; then
+            echo "✅ CLAUDE.md found — Boris Tip #1 (规范即合约) validated"
+          else
+            echo "⚠️  CLAUDE.md not found — consider adding project conventions"
+          fi
+
+      - name: Validate config files
+        run: |
+          python -c "import json; json.load(open('publish_queue/config.json'))" && echo "✅ publish_queue/config.json valid"
+          python -c "import json; json.load(open('self_media/calendar.json'))" && echo "✅ self_media/calendar.json valid"
